@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: alerta-queimadas
+Version: 0.1.0
+Summary: Next-day wildfire hotspot forecast for Porto Velho (Rondônia, Brazil) from INPE data
+Requires-Python: >=3.11
+Requires-Dist: pandas<3,>=2.2
+Requires-Dist: numpy<3,>=1.26
+Requires-Dist: scikit-learn<2,>=1.5
+Requires-Dist: joblib<2,>=1.4
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

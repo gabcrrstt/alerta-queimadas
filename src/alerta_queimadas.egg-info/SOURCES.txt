@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+src/alerta/__init__.py
+src/alerta/daily.py
+src/alerta/history.py
+src/alerta/inpe.py
+src/alerta/model.py
+src/alerta_queimadas.egg-info/PKG-INFO
+src/alerta_queimadas.egg-info/SOURCES.txt
+src/alerta_queimadas.egg-info/dependency_links.txt
+src/alerta_queimadas.egg-info/requires.txt
+src/alerta_queimadas.egg-info/top_level.txt
+tests/test_inpe.py
+tests/test_model.py
