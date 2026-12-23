@@ -28,9 +28,9 @@ STATE = "RONDÔNIA"
 # column names in each layout -> common names
 LAYOUTS = {
     "server": {"when": "data_hora_gmt", "city": "municipio", "state": "estado",
-               "dry": "numero_dias_sem_chuva", "rain": "precipitacao", "risk": "risco_fogo", "frp": "frp"},
+               "dry": "numero_dias_sem_chuva", "rain": "precipitacao", "risk": "risco_fogo", "frp": "frp", "lat": "lat", "lon": "lon"},
     "export": {"when": "DataHora", "city": "Municipio", "state": "Estado",
-               "dry": "DiaSemChuva", "rain": "Precipitacao", "risk": "RiscoFogo", "frp": "FRP"},
+               "dry": "DiaSemChuva", "rain": "Precipitacao", "risk": "RiscoFogo", "frp": "FRP", "lat": "Latitude", "lon": "Longitude"},
 }
 
 
@@ -148,3 +148,43 @@ def daily(day: date) -> list[Day] | None:
 def monthly(year: int, month: int) -> list[Day] | None:
     text = fetch(MONTHLY_URL.format(y=year, m=month))
     return None if text is None else read_csv_text(text)
+
+
+# ---------------------------------------------------------------- where the hotspots are
+
+CELL = 0.1  # grid size in degrees (about 11 km)
+
+
+def cell_of(lat: float, lon: float) -> tuple[int, int]:
+    """Grid cell (row, col) of a point: floor of the coordinate in CELL steps."""
+    return math.floor(lat / CELL), math.floor(lon / CELL)
+
+
+def points(text: str, city: str = CITY, state: str = STATE) -> list[tuple[date, float, float]]:
+    """(day, lat, lon) of every hotspot of the city in a CSV."""
+    reader = csv.DictReader(io.StringIO(text))
+    cols = _layout(reader.fieldnames or [])
+    out = []
+    for row in reader:
+        if (row.get(cols["city"]) or "").strip().upper() != city:
+            continue
+        if (row.get(cols["state"]) or "").strip().upper() != state:
+            continue
+        when = (row.get(cols["when"]) or "").strip()
+        lat, lon = _number(row.get(cols["lat"])), _number(row.get(cols["lon"]))
+        if len(when) < 10 or lat is None or lon is None:
+            continue
+        try:
+            day = date(int(when[0:4]), int(when[5:7]), int(when[8:10]))
+        except ValueError:
+            continue
+        out.append((day, lat, lon))
+    return out
+
+
+def cell_counts(pts: Iterable[tuple[date, float, float]]) -> dict[tuple[date, int, int], int]:
+    counts: dict[tuple[date, int, int], int] = defaultdict(int)
+    for day, lat, lon in pts:
+        r, c = cell_of(lat, lon)
+        counts[(day, r, c)] += 1
+    return dict(counts)

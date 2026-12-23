@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import history, model
+from . import cells, history, model, spatial
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
@@ -71,8 +71,11 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     day = latest_complete_day(now)
     history.update(day)
+    recent = cells.update(day)
     fc = model.forecast(day)
     publish(fc, now)
+    cell_map = spatial.forecast(day, recent)
+    (DOCS / "map.json").write_text(json.dumps(cell_map, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     sent = telegram(fc)
     print(json.dumps({**fc, "telegram": sent}, ensure_ascii=False))
 

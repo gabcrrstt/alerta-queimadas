@@ -25,6 +25,19 @@ Trained on 2015-01 to 2024-07, tested on 2024-07 to 2026-12 (874 days the model 
 
 The simple rule is hard to beat: fire today usually means fire tomorrow. The model beats it on all three measures, by about 6% on the mean error. I chose the final settings (leaf size, predicting `log(1 + hotspots)`) among six variants by looking at the test period, so these numbers are slightly optimistic. New days are added to the test log every morning on the live page.
 
+### Where: the risk map
+
+The page also shows **where** hotspots are likely. Porto Velho is split into 341 cells of 0.1° (about 11 km), the ones that had at least one hotspot since 2015. For each cell, a gradient boosting classifier gives the chance of at least one hotspot the next day, from the hotspots in the cell and around it (1, 3, 7 and 30 days), the city total and how often the cell burned in that month during the training years.
+
+On the same 874 test days, if you mark only the 10% most likely cells each day:
+
+| | Share of next-day hotspots inside the marked cells | AUC |
+|---|---:|---:|
+| **Map model** | **79.8%** | **0.926** |
+| Simple rule: cells that burned in the last 7 days | 74.6% | 0.916 |
+
+The city outline comes from the IBGE API, the base map from Esri, and the cells are drawn with Leaflet.
+
 ## How it works
 
 ```
@@ -33,7 +46,7 @@ INPE daily CSV ──► alerta.inpe ──► data/porto_velho_daily.csv ──
                     one row per day      2015 → yesterday            Random Forest        history, model    when risk is high
 ```
 
-1. **Data** (`src/alerta/inpe.py`, `src/alerta/history.py`): INPE publishes one CSV per day with every hotspot in Brazil, from all satellites. The job keeps Porto Velho and aggregates each UTC day exactly like the thesis (count, mean rain, mean days without rain, mean fire risk, `-999` as missing). The aggregation reproduces the thesis dataset for all 260 days of 2023 with no difference. History: thesis files for 2015–2025, INPE monthly files for the gaps, daily files from then on.
+1. **Data** (`src/alerta/inpe.py`, `src/alerta/history.py`, `src/alerta/cells.py`): INPE publishes one CSV per day with every hotspot in Brazil, from all satellites. The job keeps Porto Velho and aggregates each UTC day exactly like the thesis (count, mean rain, mean days without rain, mean fire risk, `-999` as missing). The aggregation reproduces the thesis dataset for all 260 days of 2023 with no difference. History: thesis files for 2015–2025, INPE monthly files for the gaps, daily files from then on.
 2. **Features** (`src/alerta/model.py`): only what is known at the end of day D. Hotspots on D, D-1, D-2, 7- and 30-day sums, 7-day max, the last known weather, and the month of D+1. Days with no file row had no hotspot and count as 0. A test checks that changing day D+1 does not change the features of day D.
 3. **Model**: Random Forest on `log(1 + hotspots)`. Risk levels come from the training data: moderate above the 80th percentile of days, high above the 95th, extreme above the 99th.
 4. **Publish** (`src/alerta/daily.py`): writes `docs/forecast.json`, `docs/model.json` and a log of past forecasts, then commits. When the level is high or extreme and `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set as repository secrets, it sends a Telegram message.
@@ -44,7 +57,9 @@ INPE daily CSV ──► alerta.inpe ──► data/porto_velho_daily.csv ──
 pip install -e ".[dev]"
 pytest
 python -m alerta.history bootstrap   # once, downloads about 1.3 GB from INPE
+python -m alerta.cells bootstrap     # once, the same download with each hotspot's position
 python -m alerta.model train
+python -m alerta.spatial train
 python -m alerta.daily
 python -m http.server --bind 127.0.0.1 --directory docs 8000
 ```

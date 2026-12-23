@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://gabcrrstt.github.io/alerta-queimadas/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -67,6 +68,16 @@ tr.win td{color:var(--teal)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two>*{min-width:0}
 .steps{margin:0;padding-left:20px;color:var(--muted)}.steps li{margin:6px 0}
 .note{color:var(--faint);font-size:14px}
+#map{height:520px;border-radius:14px;border:1px solid var(--line);background:#0b1120}
+.leaflet-container{font:13px "IBM Plex Sans",sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0b1120;color:var(--ink);border:1px solid var(--line)}
+.map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px;color:var(--muted);font-size:14px}
+.ramp{display:flex;align-items:center;gap:6px}.ramp i{width:22px;height:12px;border-radius:3px;display:inline-block}
+.map-legend label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.mstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.mstats div{background:rgba(7,11,22,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mstats b{display:block;font:700 20px "Sora"}.mstats span{color:var(--muted);font-size:13px}
+@media (max-width:760px){#map{height:420px}.mstats{grid-template-columns:1fr}}
 footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
 @media (max-width:760px){.fc,.two{grid-template-columns:1fr}.scale{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
@@ -100,6 +111,18 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       <div class="scale" id="scale"></div>
       <p class="note" id="updated" style="margin-top:14px"></p>
     </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-map">
+    <h2 id="h-map" data-i18n="mapTitle">Onde pode queimar</h2>
+    <p class="sub" id="mapSub"></p>
+    <div id="map" role="img" aria-label="Mapa de Porto Velho com a chance de foco em cada quadrado"></div>
+    <div class="map-legend">
+      <span class="ramp" id="ramp"></span>
+      <span><span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-radius:3px;vertical-align:middle"></span> <span data-i18n="topLegend">10% de quadrados mais prováveis</span></span>
+      <label><input type="checkbox" id="showRecent" checked> <span data-i18n="recentLegend">focos dos últimos 7 dias</span></label>
+    </div>
+    <div class="mstats" id="mstats"></div>
   </section>
 
   <section class="panel">
@@ -137,6 +160,7 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
   <footer><span data-i18n="foot">Gabrielly Cristine · dados: INPE BDQueimadas · não substitui os avisos oficiais</span></footer>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (() => {
   const T = {
@@ -156,7 +180,12 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       today:"focos no dia anterior", week:"últimos 7 dias", season:"época", dry:"seca", wet:"chuva",
       updated:"Atualizado em", lastData:"último dia com dados:", focos:"focos",
       testSub:(a,b,n)=>`Teste de ${a} a ${b} (${n} dias): o modelo não viu esse período no treino.`,
-      cols:["","Erro médio","R²","Erro na seca"], rows:["Modelo","Regra simples"] },
+      cols:["","Erro médio","R²","Erro na seca"], rows:["Modelo","Regra simples"],
+      mapTitle:"Onde pode queimar", topLegend:"10% de quadrados mais prováveis", recentLegend:"focos dos últimos 7 dias",
+      mapSub:d=>`Chance de pelo menos um foco em cada quadrado de cerca de 11 km em ${d}. Clique num quadrado para ver os números.`,
+      chance:"chance de foco", last7:"focos nos últimos 7 dias", focusOn:"foco em",
+      capModel:()=>"dos focos do dia seguinte caíram nos 10% de quadrados que o mapa marcou",
+      capBase:()=>"com a regra “onde queimou na última semana”", mapNote:"Teste em 874 dias que o modelo não viu." },
     en: { back:"← Portfolio", eyebrow:"Updated daily · INPE data", title:"Wildfire Alert · Porto Velho",
       lead:"How many fire hotspots will Porto Velho have the next day? Every day a bot downloads INPE's new hotspots, redoes the forecast and publishes it here.",
       unit:"hotspots forecast for the day", recentTitle:"Last 120 days", recentSub:"Hotspots per day in Porto Velho. Days with no hotspot count as zero.",
@@ -173,10 +202,58 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       today:"hotspots the day before", week:"last 7 days", season:"season", dry:"dry", wet:"rainy",
       updated:"Updated at", lastData:"last day with data:", focos:"hotspots",
       testSub:(a,b,n)=>`Test from ${a} to ${b} (${n} days): the model did not see this period in training.`,
-      cols:["","Mean error","R²","Dry-season error"], rows:["Model","Simple rule"] }
+      cols:["","Mean error","R²","Dry-season error"], rows:["Model","Simple rule"],
+      mapTitle:"Where it may burn", topLegend:"10% most likely cells", recentLegend:"hotspots of the last 7 days",
+      mapSub:d=>`Chance of at least one hotspot in each cell of about 11 km on ${d}. Click a cell to see the numbers.`,
+      chance:"chance of a hotspot", last7:"hotspots in the last 7 days", focusOn:"hotspot on",
+      capModel:()=>"of next-day hotspots fell in the 10% of cells the map marked",
+      capBase:()=>"with the rule “where it burned last week”", mapNote:"Test on 874 days the model never saw." }
   };
   let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "pt";
-  let fc, md;
+  let fc, md, mp, mm, map, cellLayer, recentLayer, outline;
+  const RAMP = [[0.01, "#3b2a5a"], [0.05, "#7c3a6e"], [0.15, "#c2456b"], [0.30, "#f0715a"], [0.60, "#ffc15e"]];
+  const colorOf = p => { let c = null; for (const [t, col] of RAMP) if (p >= t) c = col; return c; };
+
+  function renderMap() {
+    const t = T[lang];
+    document.getElementById("mapSub").textContent = t.mapSub(fdate(mp.for));
+    document.getElementById("ramp").innerHTML = RAMP.map(([v, c]) => `<i style="background:${c}"></i>${Math.round(v * 100)}%`).join(" ");
+    const pc = v => (v * 100).toLocaleString(loc(), { maximumFractionDigits: 0 }) + "%";
+    document.getElementById("mstats").innerHTML =
+      `<div><b style="color:var(--teal)">${pc(mm.model.capture_top)}</b><span>${t.capModel(pc(mm.model.capture_top))}</span></div>` +
+      `<div><b>${pc(mm.baseline.capture_top)}</b><span>${t.capBase(pc(mm.baseline.capture_top))}. ${t.mapNote}</span></div>`;
+    if (typeof L === "undefined") return;
+    if (!map) {
+      map = L.map("map", { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 }).setView([-8.9, -64.4], 8);
+      const esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+      L.tileLayer(esri + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 13, attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap · INPE · IBGE"
+      }).addTo(map);
+      L.tileLayer(esri + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 13, pane: "shadowPane" }).addTo(map);
+      fetch("porto_velho.geojson").then(r => r.json()).then(g => {
+        outline = L.geoJSON(g, { style: { color: "#2dd4bf", weight: 2, fill: false, opacity: .8 } }).addTo(map);
+        map.fitBounds(outline.getBounds(), { padding: [10, 10] });
+      });
+      document.getElementById("showRecent").addEventListener("change", e => {
+        if (e.target.checked) recentLayer.addTo(map); else recentLayer.remove();
+      });
+    }
+    if (cellLayer) cellLayer.remove();
+    if (recentLayer) recentLayer.remove();
+    cellLayer = L.layerGroup();
+    mp.cells.forEach(c => {
+      const col = colorOf(c.p);
+      if (!col && !c.top) return;
+      const s = mp.cell, b = [[c.r * s, c.c * s], [(c.r + 1) * s, (c.c + 1) * s]];
+      L.rectangle(b, { color: c.top ? "#ffffff" : col, weight: c.top ? 1.6 : 0, fillColor: col || "#3b2a5a", fillOpacity: col ? .62 : .25 })
+        .bindPopup(`<b>${pc(c.p)}</b> ${t.chance}<br>${fmt(c.n7)} ${t.last7}`).addTo(cellLayer);
+    });
+    cellLayer.addTo(map);
+    recentLayer = L.layerGroup();
+    mp.recent.forEach(pt => L.circleMarker([pt.lat, pt.lon], { radius: 3, color: "#f472b6", weight: 1, fillColor: "#f472b6", fillOpacity: .9 })
+      .bindPopup(`${t.focusOn} ${fdate(pt.d)}`).addTo(recentLayer));
+    if (document.getElementById("showRecent").checked) recentLayer.addTo(map);
+  }
   const NS = "http://www.w3.org/2000/svg";
   const css = getComputedStyle(document.documentElement), C = n => css.getPropertyValue(n).trim();
   const loc = () => lang === "pt" ? "pt-BR" : "en-US";
@@ -233,6 +310,7 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
     lineChart(document.getElementById("test"), test.map(d => d.d), [
       { name: t.real, values: test.map(d => d.real), color: C("--teal") },
       { name: t.pred, values: test.map(d => d.pred), color: C("--coral") }], t.testTitle);
+    renderMap();
     const n = (v, d = 1) => v.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
     const better = md.model.mae < md.baseline.mae;
     document.getElementById("vs").innerHTML = `<tr>${t.cols.map((c, i) => `<th${i ? ' class="num"' : ""}>${c}</th>`).join("")}</tr>` +
@@ -242,8 +320,8 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
 
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; render(); }));
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
-  Promise.all([fetch("forecast.json").then(r => r.json()), fetch("model.json").then(r => r.json())])
-    .then(([a, b]) => { fc = a; md = b; render(); });
+  Promise.all(["forecast.json", "model.json", "map.json", "map_model.json"].map(u => fetch(u).then(r => r.json())))
+    .then(([a, b, c, d]) => { fc = a; md = b; mp = c; mm = d; render(); });
 })();
 </script>
 </body>
