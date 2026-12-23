@@ -74,7 +74,7 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     out["sum_30"] = h.rolling(30, min_periods=1).sum()
     out["max_7"] = h.rolling(7, min_periods=1).max()
     # the season of the day we are predicting (tomorrow)
-    tomorrow = out["date"] + pd.Timedelta(days=1)
+    tomorrow = out["date"] + pd.to_timedelta(1, unit="D")
     out["month_sin"] = np.sin(2 * math.pi * tomorrow.dt.month / 12)
     out["month_cos"] = np.cos(2 * math.pi * tomorrow.dt.month / 12)
     out["dry_season"] = tomorrow.dt.month.isin([7, 8, 9, 10]).astype(int)
