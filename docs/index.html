@@ -74,6 +74,23 @@ tr.win td{color:var(--teal)}
 .map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px;color:var(--muted);font-size:14px}
 .ramp{display:flex;align-items:center;gap:6px}.ramp i{width:22px;height:12px;border-radius:3px;display:inline-block}
 .map-legend label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.areanote{display:flex;gap:12px;align-items:flex-start;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.28);border-radius:12px;padding:10px 14px;margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.areanote b{color:var(--ink)}
+.region-label{color:#cfd6f3;font:700 12px "JetBrains Mono",monospace;letter-spacing:.18em;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap;pointer-events:none}
+.region-label.state{color:#f5c069;font-size:13px}
+.region-label.country{color:#a7b2d4;font-weight:600;letter-spacing:.24em}
+.town-label{color:#9aa5c9;font:500 11.5px "IBM Plex Sans",sans-serif;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none;transform:translate(6px,-8px)}
+.town-dot{width:5px;height:5px;border-radius:50%;background:#9aa5c9;transform:translate(-2.5px,-2.5px)}
+.city-label{color:#fff;font:600 13px "IBM Plex Sans",sans-serif;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap;pointer-events:none}
+.inset{background:rgba(11,17,32,.88);border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer}
+@media (max-width:760px){.inset svg{width:78px;height:auto}}
+.inset svg{display:block}
+.inset .t{font:600 10px "JetBrains Mono",monospace;fill:#a7b2d4;letter-spacing:.08em}
+.viewbtns{display:flex;gap:4px;background:rgba(11,17,32,.88);border:1px solid var(--line);border-radius:999px;padding:3px}
+.viewbtns button{border:0;border-radius:999px;padding:6px 10px;background:transparent;color:var(--muted);font:600 12px "IBM Plex Sans",sans-serif;cursor:pointer}
+.viewbtns button.on{background:var(--teal);color:#06231f}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid}
 .mstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .mstats div{background:rgba(7,11,22,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .mstats b{display:block;font:700 20px "Sora"}.mstats span{color:var(--muted);font-size:13px}
@@ -116,10 +133,13 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
   <section class="panel" aria-labelledby="h-map">
     <h2 id="h-map" data-i18n="mapTitle">Onde pode queimar</h2>
     <p class="sub" id="mapSub"></p>
+    <p class="areanote"><span aria-hidden="true">🗺️</span><span id="areaNote"></span></p>
     <div id="map" role="img" aria-label="Mapa de Porto Velho com a chance de foco em cada quadrado"></div>
     <div class="map-legend">
       <span class="ramp" id="ramp"></span>
       <span><span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-radius:3px;vertical-align:middle"></span> <span data-i18n="topLegend">10% de quadrados mais prováveis</span></span>
+      <span class="key"><i style="border-color:#2dd4bf"></i><span data-i18n="keyPvh">município de Porto Velho</span></span>
+      <span class="key"><i style="border-color:#f5c069;border-top-style:dashed"></i><span data-i18n="keyRo">estado de Rondônia</span></span>
       <label><input type="checkbox" id="showRecent" checked> <span data-i18n="recentLegend">focos dos últimos 7 dias</span></label>
     </div>
     <div class="mstats" id="mstats"></div>
@@ -185,7 +205,11 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       mapSub:d=>`Chance de pelo menos um foco em cada quadrado de cerca de 11 km em ${d}. Clique num quadrado para ver os números.`,
       chance:"chance de foco", last7:"focos nos últimos 7 dias", focusOn:"foco em",
       capModel:()=>"dos focos do dia seguinte caíram nos 10% de quadrados que o mapa marcou",
-      capBase:()=>"com a regra “onde queimou na última semana”", mapNote:"Teste em 874 dias que o modelo não viu." },
+      capBase:()=>"com a regra “onde queimou na última semana”", mapNote:"Teste em 874 dias que o modelo não viu.",
+      areaNote:'<b>Porto Velho é a maior capital do Brasil em área: 34.090 km²</b>, maior que a Bélgica (<a href="https://www.ibge.gov.br/cidades-e-estados/ro/porto-velho.html">IBGE</a>). O município vai da divisa com o Amazonas até a fronteira com a Bolívia, por isso a cidade fica no norte do mapa e há focos a mais de 300 km dela.',
+      keyPvh:"município de Porto Velho", keyRo:"estado de Rondônia", city:"Porto Velho (cidade)",
+      viewPvh:"Porto Velho", viewRo:"Rondônia", inset:"BRASIL", insetHint:"Rondônia no Brasil · clique para ver o estado",
+      regions:{ro:"RONDÔNIA",am:"AMAZONAS",ac:"ACRE",mt:"MATO GROSSO",bo:"BOLÍVIA"} },
     en: { back:"← Portfolio", eyebrow:"Updated daily · INPE data", title:"Wildfire Alert · Porto Velho",
       lead:"How many fire hotspots will Porto Velho have the next day? Every day a bot downloads INPE's new hotspots, redoes the forecast and publishes it here.",
       unit:"hotspots forecast for the day", recentTitle:"Last 120 days", recentSub:"Hotspots per day in Porto Velho. Days with no hotspot count as zero.",
@@ -207,16 +231,43 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       mapSub:d=>`Chance of at least one hotspot in each cell of about 11 km on ${d}. Click a cell to see the numbers.`,
       chance:"chance of a hotspot", last7:"hotspots in the last 7 days", focusOn:"hotspot on",
       capModel:()=>"of next-day hotspots fell in the 10% of cells the map marked",
-      capBase:()=>"with the rule “where it burned last week”", mapNote:"Test on 874 days the model never saw." }
+      capBase:()=>"with the rule “where it burned last week”", mapNote:"Test on 874 days the model never saw.",
+      areaNote:'<b>Porto Velho is the largest state capital in Brazil by area: 34,090 km²</b>, larger than Belgium (<a href="https://www.ibge.gov.br/en/cities-and-states/ro/porto-velho.html">IBGE</a>). The municipality runs from the Amazonas border to the border with Bolivia, which is why the city sits in the north of the map and some hotspots are more than 300 km away from it.',
+      keyPvh:"Porto Velho municipality", keyRo:"Rondônia state", city:"Porto Velho (city)",
+      viewPvh:"Porto Velho", viewRo:"Rondônia", inset:"BRAZIL", insetHint:"Rondônia in Brazil · click to see the state",
+      regions:{ro:"RONDÔNIA",am:"AMAZONAS",ac:"ACRE",mt:"MATO GROSSO",bo:"BOLIVIA"} }
   };
   let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "pt";
-  let fc, md, mp, mm, map, cellLayer, recentLayer, outline;
+  let fc, md, mp, mm, map, cellLayer, recentLayer, outline, stateLayer, cityMarker, cityLabel, regionLayer, insetCtl, brasil;
+  const TOWNS = [["Rio Branco", -9.975, -67.81], ["Guajará-Mirim", -10.783, -65.339], ["Ariquemes", -9.913, -63.041],
+    ["Ji-Paraná", -10.877, -61.951], ["Cacoal", -11.438, -61.447], ["Vilhena", -12.74, -60.146], ["Humaitá", -7.506, -63.021]];
+  const REGIONS = [["ro", -11.75, -62.95, "state"], ["am", -7.55, -64.2, ""], ["ac", -9.75, -67.75, ""], ["mt", -11.4, -59.9, ""], ["bo", -10.75, -66.4, "country"]];
+  function showView(v) {
+    if (v === "ro" && stateLayer) map.fitBounds(stateLayer.getBounds(), { padding: [10, 10] });
+    if (v === "pvh" && outline) map.fitBounds(outline.getBounds(), { padding: [10, 10] });
+    document.querySelectorAll(".viewbtns button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  }
+  function drawInset() {
+    if (!brasil || !insetCtl) return;
+    const W = 112, H = 112, x0 = -74.2, x1 = -34.6, y0 = 5.4, y1 = -33.9;
+    const X = lon => (lon - x0) / (x1 - x0) * W, Y = lat => (lat - y0) / (y1 - y0) * H;
+    const path = rings => rings.map(r => "M" + r.map(([lo, la]) => `${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join("L") + "Z").join("");
+    const b = map.getBounds();
+    const vx = X(Math.max(b.getWest(), x0)), vy = Y(Math.min(b.getNorth(), y0));
+    const vw = Math.max(3, X(Math.min(b.getEast(), x1)) - vx), vh = Math.max(3, Y(Math.max(b.getSouth(), y1)) - vy);
+    insetCtl.getContainer().title = T[lang].insetHint;
+    insetCtl.getContainer().innerHTML = `<svg width="${W}" height="${H + 14}" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="${T[lang].insetHint}">` +
+      Object.entries(brasil).map(([k, r]) => `<path d="${path(r)}" fill="${k === "11" ? "#2dd4bf" : "#1d2747"}" stroke="#3a4670" stroke-width=".6"/>`).join("") +
+      `<rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="none" stroke="#f472b6" stroke-width="1.6"/>` +
+      `<text class="t" x="${W - 4}" y="${H + 11}" text-anchor="end">${T[lang].inset}</text></svg>`;
+  }
   const RAMP = [[0.01, "#3b2a5a"], [0.05, "#7c3a6e"], [0.15, "#c2456b"], [0.30, "#f0715a"], [0.60, "#ffc15e"]];
   const colorOf = p => { let c = null; for (const [t, col] of RAMP) if (p >= t) c = col; return c; };
 
   function renderMap() {
     const t = T[lang];
     document.getElementById("mapSub").textContent = t.mapSub(fdate(mp.for));
+    document.getElementById("areaNote").innerHTML = t.areaNote;
     document.getElementById("ramp").innerHTML = RAMP.map(([v, c]) => `<i style="background:${c}"></i>${Math.round(v * 100)}%`).join(" ");
     const pc = v => (v * 100).toLocaleString(loc(), { maximumFractionDigits: 0 }) + "%";
     document.getElementById("mstats").innerHTML =
@@ -229,11 +280,39 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
       L.tileLayer(esri + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 13, attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap · INPE · IBGE"
       }).addTo(map);
-      L.tileLayer(esri + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 13, pane: "shadowPane" }).addTo(map);
+      map.createPane("context"); map.getPane("context").style.zIndex = 350;
+      fetch("rondonia_municipios.geojson").then(r => r.json()).then(g =>
+        L.geoJSON(g, { pane: "context", interactive: false, style: { color: "#a7b2d4", weight: .6, opacity: .35, fill: false } }).addTo(map));
+      fetch("rondonia.geojson").then(r => r.json()).then(g => {
+        stateLayer = L.geoJSON(g, { pane: "context", interactive: false, style: { color: "#f5c069", weight: 2, dashArray: "6 5", opacity: .85, fill: false } }).addTo(map);
+      });
       fetch("porto_velho.geojson").then(r => r.json()).then(g => {
-        outline = L.geoJSON(g, { style: { color: "#2dd4bf", weight: 2, fill: false, opacity: .8 } }).addTo(map);
+        outline = L.geoJSON(g, { pane: "context", interactive: false, style: { color: "#2dd4bf", weight: 2.2, opacity: .95, fillColor: "#2dd4bf", fillOpacity: .06 } }).addTo(map);
         map.fitBounds(outline.getBounds(), { padding: [10, 10] });
       });
+      // the city itself (seat of the municipality)
+      cityMarker = L.circleMarker([-8.7612, -63.9004], { radius: 5, color: "#fff", weight: 2, fillColor: "#2dd4bf", fillOpacity: 1, pane: "markerPane" }).addTo(map);
+      cityLabel = L.marker([-8.7612, -63.9004], { interactive: false, icon: L.divIcon({ className: "", html: "", iconSize: [0, 0] }) }).addTo(map);
+      regionLayer = L.layerGroup().addTo(map);
+      TOWNS.forEach(([name, la, lo]) => L.marker([la, lo], { interactive: false, icon: L.divIcon({ className: "",
+        html: `<div class="town-dot"></div><div class="town-label">${name}</div>`, iconSize: [0, 0] }) }).addTo(map));
+      // the map can be created before its box has its final size (phones): fit again once it settles
+      const refit = () => { map.invalidateSize(); if (outline && document.querySelector('.viewbtns button.on')?.dataset.v !== "ro") map.fitBounds(outline.getBounds(), { padding: [10, 10] }); };
+      setTimeout(refit, 400); new ResizeObserver(() => refit()).observe(document.getElementById("map"));
+      // view buttons
+      const Views = L.Control.extend({ options: { position: "topright" }, onAdd() {
+        const d = L.DomUtil.create("div", "viewbtns"); L.DomEvent.disableClickPropagation(d);
+        d.innerHTML = '<button type="button" data-v="pvh" class="on"></button><button type="button" data-v="ro"></button>';
+        d.querySelectorAll("button").forEach(b => b.onclick = () => showView(b.dataset.v));
+        return d; } });
+      new Views().addTo(map);
+      // locator inset: Brazil with Rondônia highlighted and the current view
+      const Inset = L.Control.extend({ options: { position: "topleft" }, onAdd() {
+        const d = L.DomUtil.create("div", "inset"); L.DomEvent.disableClickPropagation(d);
+        d.onclick = () => showView("ro"); return d; } });
+      insetCtl = new Inset().addTo(map);
+      fetch("brasil_ufs.json").then(r => r.json()).then(ufs => { brasil = ufs; drawInset(); });
+      map.on("moveend", drawInset);
       document.getElementById("showRecent").addEventListener("change", e => {
         if (e.target.checked) recentLayer.addTo(map); else recentLayer.remove();
       });
@@ -249,6 +328,13 @@ footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px soli
         .bindPopup(`<b>${pc(c.p)}</b> ${t.chance}<br>${fmt(c.n7)} ${t.last7}`).addTo(cellLayer);
     });
     cellLayer.addTo(map);
+    regionLayer.clearLayers();
+    REGIONS.forEach(([k, la, lo, cls]) => L.marker([la, lo], { interactive: false,
+      icon: L.divIcon({ className: "", html: `<div class="region-label ${cls}">${t.regions[k]}</div>`, iconSize: [0, 0] }) }).addTo(regionLayer));
+    cityLabel.setIcon(L.divIcon({ className: "", html: `<div class="city-label" style="transform:translate(10px,-9px)">${t.city}</div>`, iconSize: [0, 0] }));
+    cityMarker.bindPopup(t.city);
+    document.querySelectorAll(".viewbtns button").forEach(b => b.textContent = b.dataset.v === "ro" ? t.viewRo : t.viewPvh);
+    drawInset();
     recentLayer = L.layerGroup();
     mp.recent.forEach(pt => L.circleMarker([pt.lat, pt.lon], { radius: 3, color: "#f472b6", weight: 1, fillColor: "#f472b6", fillOpacity: .9 })
       .bindPopup(`${t.focusOn} ${fdate(pt.d)}`).addTo(recentLayer));

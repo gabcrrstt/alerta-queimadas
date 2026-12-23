@@ -36,7 +36,7 @@ On the same 874 test days, if you mark only the 10% most likely cells each day:
 | **Map model** | **79.8%** | **0.926** |
 | Simple rule: cells that burned in the last 7 days | 74.6% | 0.916 |
 
-The city outline comes from the IBGE API, the base map from Esri, and the cells are drawn with Leaflet.
+Porto Velho is the largest state capital in Brazil by area (34,090 km², [IBGE](https://www.ibge.gov.br/en/cities-and-states/ro/porto-velho.html)), larger than Belgium, and runs from the Amazonas border to Bolivia; some hotspots are more than 300 km from the city. The map shows the municipality, the Rondônia state line, nearby towns and a Brazil locator. Outlines come from the IBGE API, the base map from Esri, and everything is drawn with Leaflet.
 
 ## How it works
 
