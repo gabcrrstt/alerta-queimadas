@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta de Queimadas · Porto Velho</title>
+<meta name="description" content="Previsão diária de focos de queimada para o dia seguinte em Porto Velho/RO, com dados do INPE atualizados todo dia.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alerta de Queimadas · Porto Velho">
+<meta property="og:description" content="Quantos focos de queimada Porto Velho deve ter no dia seguinte? Previsão diária com dados do INPE.">
+<meta property="og:image" content="https://gabcrrstt.github.io/alerta-queimadas/cover.png">
+<meta property="og:url" content="https://gabcrrstt.github.io/alerta-queimadas/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--bg2:#0b1120;--panel:#101830;--panel2:#131d3d;--ink:#eef2ff;--muted:#a7b2d4;--faint:#7785ad;
+--teal:#2dd4bf;--violet:#a78bfa;--coral:#fb8c7a;--amber:#f5c069;--pink:#f472b6;--red:#ef4444;--line:rgba(167,178,212,.16);--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 560px at 85% -10%,#2a1530 0,transparent 60%),var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Sora",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.back{color:var(--muted);text-decoration:none;font-weight:600}.back:hover{color:var(--teal)}
+.lang{display:flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(16,24,48,.78)}
+.lang button{border:0;border-radius:999px;padding:7px 10px;min-width:38px;background:transparent;color:var(--muted);font:600 12px "JetBrains Mono",monospace;cursor:pointer}
+.lang button.on{background:linear-gradient(100deg,#14b8a6,#7c5cf0);color:#fff}
+.lang button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.eyebrow{font:600 12px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+.hero{padding:18px 0 6px}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:10px 0 10px}
+.hero p{color:var(--muted);max-width:700px;margin:0}
+.panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+section{margin:22px 0}
+.fc{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}
+.fc .big{font:800 clamp(64px,11vw,110px)/1 "Sora";letter-spacing:-.02em}
+.fc .unit{color:var(--muted);font-size:17px;margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:700 15px "Sora";padding:8px 14px;border-radius:999px;margin-top:16px}
+.badge i{width:10px;height:10px;border-radius:50%}
+.lv-low{color:var(--teal);background:rgba(45,212,191,.12)}.lv-low i{background:var(--teal)}
+.lv-moderate{color:var(--amber);background:rgba(245,192,105,.14)}.lv-moderate i{background:var(--amber)}
+.lv-high{color:var(--coral);background:rgba(251,140,122,.15)}.lv-high i{background:var(--coral)}
+.lv-extreme{color:#fff;background:var(--red)}.lv-extreme i{background:#fff}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.scale div{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:rgba(7,11,22,.45);font-size:13.5px;color:var(--muted)}
+.scale div b{display:block;font:700 14px "Sora";color:var(--ink)}
+.scale div.on{border-color:currentColor}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.facts div{background:rgba(7,11,22,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font:700 20px "Sora"}.facts span{color:var(--muted);font-size:13px}
+.panel h2{font-size:21px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:var(--faint);font:11px "JetBrains Mono",monospace}.axis line{stroke:var(--line)}
+.tip{position:absolute;pointer-events:none;background:#0b1120f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:12.5px "JetBrains Mono",monospace;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:14px;margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--faint);font:600 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+td.num{font-family:"JetBrains Mono",monospace;text-align:right}th.num{text-align:right}
+tr.win td{color:var(--teal)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two>*{min-width:0}
+.steps{margin:0;padding-left:20px;color:var(--muted)}.steps li{margin:6px 0}
+.note{color:var(--faint);font-size:14px}
+footer{padding:26px 0 46px;color:var(--faint);font-size:14px;border-top:1px solid var(--line);margin-top:34px}
+@media (max-width:760px){.fc,.two{grid-template-columns:1fr}.scale{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="https://gabcrrstt.github.io/" data-i18n="back">← Portfólio</a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="pt" class="on" aria-pressed="true">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <span class="eyebrow" data-i18n="eyebrow">Atualizado todo dia · dados do INPE</span>
+    <h1 data-i18n="title">Alerta de Queimadas · Porto Velho</h1>
+    <p data-i18n="lead">Quantos focos de queimada Porto Velho deve ter no dia seguinte? Todo dia, um robô baixa os focos novos do INPE, refaz a previsão e publica aqui.</p>
+  </div>
+
+  <section class="panel fc" aria-live="polite">
+    <div>
+      <span class="eyebrow" id="fcFor"></span>
+      <div class="big" id="fcValue">–</div>
+      <div class="unit" data-i18n="unit">focos previstos para o dia</div>
+      <span class="badge" id="fcBadge"><i></i><span></span></span>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div>
+      <div class="scale" id="scale"></div>
+      <p class="note" id="updated" style="margin-top:14px"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="recentTitle">Últimos 120 dias</h2>
+    <p class="sub" data-i18n="recentSub">Focos por dia em Porto Velho. Os dias sem foco contam como zero.</p>
+    <div class="chart" id="recent"></div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2 data-i18n="testTitle">O modelo acerta?</h2>
+      <p class="sub" id="testSub"></p>
+      <div class="chart" id="test"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i><span data-i18n="real">Real</span></span><span><i style="background:var(--coral)"></i><span data-i18n="pred">Previsto na véspera</span></span></div>
+    </div>
+    <div class="panel">
+      <h2 data-i18n="vsTitle">Contra a regra simples</h2>
+      <p class="sub" data-i18n="vsSub">A regra simples diz que o dia seguinte terá os mesmos focos de hoje. Um modelo só vale se ganhar dela.</p>
+      <table id="vs"></table>
+      <p class="note" data-i18n="vsNote">Menor erro é melhor. R² mais perto de 1 é melhor.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="howTitle">Como funciona</h2>
+    <ol class="steps">
+      <li data-i18n="s1">Todo dia, um GitHub Action baixa o arquivo diário do INPE e separa os focos de Porto Velho.</li>
+      <li data-i18n="s2">Os focos de cada dia viram uma linha: quantidade, chuva, dias sem chuva e risco de fogo.</li>
+      <li data-i18n="s3">Um Random Forest prevê os focos do dia seguinte com o que se sabe hoje: focos dos últimos dias, somas de 7 e 30 dias, clima e mês.</li>
+      <li data-i18n="s4">A página e o histórico de previsões são publicados no GitHub Pages. Em risco alto, sai um alerta no Telegram.</li>
+    </ol>
+    <p class="note"><a href="https://github.com/gabcrrstt/alerta-queimadas" data-i18n="code">Código no GitHub →</a> · <a href="https://gabcrrstt.github.io/queimadas/" data-i18n="tcc">Demo do TCC →</a></p>
+  </section>
+
+  <footer><span data-i18n="foot">Gabrielly Cristine · dados: INPE BDQueimadas · não substitui os avisos oficiais</span></footer>
+</div>
+
+<script>
+(() => {
+  const T = {
+    pt: { back:"← Portfólio", eyebrow:"Atualizado todo dia · dados do INPE", title:"Alerta de Queimadas · Porto Velho",
+      lead:"Quantos focos de queimada Porto Velho deve ter no dia seguinte? Todo dia, um robô baixa os focos novos do INPE, refaz a previsão e publica aqui.",
+      unit:"focos previstos para o dia", recentTitle:"Últimos 120 dias", recentSub:"Focos por dia em Porto Velho. Os dias sem foco contam como zero.",
+      testTitle:"O modelo acerta?", real:"Real", pred:"Previsto na véspera", vsTitle:"Contra a regra simples",
+      vsSub:"A regra simples diz que o dia seguinte terá os mesmos focos de hoje. Um modelo só vale se ganhar dela.",
+      vsNote:"Menor erro é melhor. R² mais perto de 1 é melhor.", howTitle:"Como funciona",
+      s1:"Todo dia, um GitHub Action baixa o arquivo diário do INPE e separa os focos de Porto Velho.",
+      s2:"Os focos de cada dia viram uma linha: quantidade, chuva, dias sem chuva e risco de fogo.",
+      s3:"Um Random Forest prevê os focos do dia seguinte com o que se sabe hoje: focos dos últimos dias, somas de 7 e 30 dias, clima e mês.",
+      s4:"A página e o histórico de previsões são publicados no GitHub Pages. Em risco alto, sai um alerta no Telegram.",
+      code:"Código no GitHub →", tcc:"Demo do TCC →", foot:"Gabrielly Cristine · dados: INPE BDQueimadas · não substitui os avisos oficiais",
+      forDay:"Previsão para", level:{low:"Risco baixo",moderate:"Risco moderado",high:"Risco alto",extreme:"Risco extremo"},
+      lvName:{low:"Baixo",moderate:"Moderado",high:"Alto",extreme:"Extremo"}, upto:"até", from:"a partir de",
+      today:"focos no dia anterior", week:"últimos 7 dias", season:"época", dry:"seca", wet:"chuva",
+      updated:"Atualizado em", lastData:"último dia com dados:", focos:"focos",
+      testSub:(a,b,n)=>`Teste de ${a} a ${b} (${n} dias): o modelo não viu esse período no treino.`,
+      cols:["","Erro médio","R²","Erro na seca"], rows:["Modelo","Regra simples"] },
+    en: { back:"← Portfolio", eyebrow:"Updated daily · INPE data", title:"Wildfire Alert · Porto Velho",
+      lead:"How many fire hotspots will Porto Velho have the next day? Every day a bot downloads INPE's new hotspots, redoes the forecast and publishes it here.",
+      unit:"hotspots forecast for the day", recentTitle:"Last 120 days", recentSub:"Hotspots per day in Porto Velho. Days with no hotspot count as zero.",
+      testTitle:"Does the model work?", real:"Real", pred:"Forecast the day before", vsTitle:"Against the simple rule",
+      vsSub:"The simple rule says the next day will have the same hotspots as today. A model is only worth it if it beats that.",
+      vsNote:"Lower error is better. R² closer to 1 is better.", howTitle:"How it works",
+      s1:"Every day a GitHub Action downloads INPE's daily file and keeps the Porto Velho hotspots.",
+      s2:"Each day becomes one row: number of hotspots, rain, days without rain and fire risk.",
+      s3:"A Random Forest forecasts the next day's hotspots from what is known today: recent days, 7- and 30-day sums, weather and month.",
+      s4:"The page and the log of forecasts are published on GitHub Pages. When the risk is high, a Telegram alert goes out.",
+      code:"Code on GitHub →", tcc:"Thesis demo →", foot:"Gabrielly Cristine · data: INPE BDQueimadas · not a replacement for official warnings",
+      forDay:"Forecast for", level:{low:"Low risk",moderate:"Moderate risk",high:"High risk",extreme:"Extreme risk"},
+      lvName:{low:"Low",moderate:"Moderate",high:"High",extreme:"Extreme"}, upto:"up to", from:"from",
+      today:"hotspots the day before", week:"last 7 days", season:"season", dry:"dry", wet:"rainy",
+      updated:"Updated at", lastData:"last day with data:", focos:"hotspots",
+      testSub:(a,b,n)=>`Test from ${a} to ${b} (${n} days): the model did not see this period in training.`,
+      cols:["","Mean error","R²","Dry-season error"], rows:["Model","Simple rule"] }
+  };
+  let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "pt";
+  let fc, md;
+  const NS = "http://www.w3.org/2000/svg";
+  const css = getComputedStyle(document.documentElement), C = n => css.getPropertyValue(n).trim();
+  const loc = () => lang === "pt" ? "pt-BR" : "en-US";
+  const fmt = n => Math.round(n).toLocaleString(loc());
+  const fdate = s => new Date(s + "T12:00:00Z").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+
+  function lineChart(box, xs, series, label) {
+    box.innerHTML = "";
+    const W = Math.max(300, Math.round(box.clientWidth || 900)), H = Math.round(Math.min(300, Math.max(200, W * .34))), L = 46, R = 10, Tp = 10, B = 26;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label }, box);
+    const max = Math.max(1, ...series.flatMap(s => s.values));
+    const X = i => L + (xs.length < 2 ? 0 : i * (W - L - R) / (xs.length - 1));
+    const Y = v => Tp + (H - Tp - B) * (1 - v / max);
+    const g = el("g", { class: "axis" }, svg);
+    const mag = Math.pow(10, Math.floor(Math.log10(max))), step = max / mag > 5 ? 2 * mag : max / mag > 2 ? mag : mag / 2;
+    for (let v = 0; v <= max; v += step) { el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v) }, g); const t = el("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, g); t.textContent = fmt(v); }
+    let last = -1e9;
+    xs.forEach((d, i) => { if (d.slice(8) !== "01" || X(i) - last < 78) return; last = X(i);
+      const t = el("text", { x: X(i), y: H - 6, "text-anchor": "middle" }, g);
+      t.textContent = new Date(d + "T12:00:00Z").toLocaleDateString(loc(), { month: "short", year: "2-digit", timeZone: "UTC" }); });
+    series.forEach(s => el("path", { d: s.values.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(""), fill: "none", stroke: s.color, "stroke-width": 1.8, "stroke-linejoin": "round" }, svg));
+    const cur = el("line", { y1: Tp, y2: H - B, stroke: C("--faint"), "stroke-dasharray": "3 4", opacity: 0 }, svg);
+    const tip = document.createElement("div"); tip.className = "tip"; box.appendChild(tip);
+    const move = ev => { const r = svg.getBoundingClientRect(), px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * W / r.width;
+      const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - L) * (xs.length - 1) / (W - L - R))));
+      cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); cur.setAttribute("opacity", 1);
+      tip.innerHTML = fdate(xs[i]) + "<br>" + series.map(s => `<span style="color:${s.color}">●</span> ${s.name}: ${fmt(s.values[i])}`).join("<br>");
+      tip.style.left = `${X(i) * r.width / W}px`; tip.style.top = `${Y(Math.max(...series.map(s => s.values[i]))) * r.height / H}px`; tip.classList.add("on"); };
+    svg.addEventListener("pointermove", move); svg.addEventListener("touchmove", move, { passive: true });
+    svg.addEventListener("pointerleave", () => { tip.classList.remove("on"); cur.setAttribute("opacity", 0); });
+  }
+
+  function render() {
+    const t = T[lang], f = fc.forecast, lv = f.levels;
+    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t[e.dataset.i18n]);
+    document.querySelectorAll(".lang button").forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.title = t.title;
+    document.getElementById("fcFor").textContent = `${t.forDay} ${fdate(f.for)}`;
+    document.getElementById("fcValue").textContent = fmt(f.hotspots);
+    const badge = document.getElementById("fcBadge"); badge.className = `badge lv-${f.level}`; badge.querySelector("span").textContent = t.level[f.level];
+    const month = +f.for.slice(5, 7);
+    document.getElementById("facts").innerHTML =
+      `<div><b>${fmt(f.today)}</b><span>${t.today}</span></div><div><b>${fmt(f.last_7_days)}</b><span>${t.week}</span></div>` +
+      `<div><b>${[7, 8, 9, 10].includes(month) ? t.dry : t.wet}</b><span>${t.season}</span></div>`;
+    const ranges = { low: `${t.upto} ${fmt(lv.moderate)}`, moderate: `${fmt(lv.moderate)}–${fmt(lv.high)}`, high: `${fmt(lv.high)}–${fmt(lv.extreme)}`, extreme: `${t.from} ${fmt(lv.extreme)}` };
+    document.getElementById("scale").innerHTML = ["low", "moderate", "high", "extreme"].map(k =>
+      `<div class="${k === f.level ? "on lv-" + k : ""}"><b>${t.lvName[k]}</b>${ranges[k]} ${t.focos}</div>`).join("");
+    document.getElementById("updated").textContent = `${t.updated} ${new Date(fc.updated_at).toLocaleString(loc(), { dateStyle: "medium", timeStyle: "short" })} · ${t.lastData} ${fdate(fc.last_data_day)}`;
+    lineChart(document.getElementById("recent"), fc.recent.map(d => d.d), [{ name: t.focos, values: fc.recent.map(d => d.f), color: C("--coral") }], t.recentTitle);
+    const test = md.test;
+    document.getElementById("testSub").textContent = t.testSub(fdate(test[0].d), fdate(test[test.length - 1].d), md.test_days);
+    lineChart(document.getElementById("test"), test.map(d => d.d), [
+      { name: t.real, values: test.map(d => d.real), color: C("--teal") },
+      { name: t.pred, values: test.map(d => d.pred), color: C("--coral") }], t.testTitle);
+    const n = (v, d = 1) => v.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
+    const better = md.model.mae < md.baseline.mae;
+    document.getElementById("vs").innerHTML = `<tr>${t.cols.map((c, i) => `<th${i ? ' class="num"' : ""}>${c}</th>`).join("")}</tr>` +
+      `<tr${better ? ' class="win"' : ""}><td>${t.rows[0]}</td><td class="num">${n(md.model.mae)}</td><td class="num">${n(md.model.r2, 3)}</td><td class="num">${n(md.dry_season.model_mae)}</td></tr>` +
+      `<tr><td>${t.rows[1]}</td><td class="num">${n(md.baseline.mae)}</td><td class="num">${n(md.baseline.r2, 3)}</td><td class="num">${n(md.dry_season.baseline_mae)}</td></tr>`;
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; render(); }));
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  Promise.all([fetch("forecast.json").then(r => r.json()), fetch("model.json").then(r => r.json())])
+    .then(([a, b]) => { fc = a; md = b; render(); });
+})();
+</script>
+</body>
+</html>

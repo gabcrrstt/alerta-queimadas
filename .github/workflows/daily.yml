@@ -1,0 +1,49 @@
+name: Daily forecast
+
+on:
+  schedule:
+    - cron: "30 9 * * *"  # 09:30 UTC = 05:30 in Porto Velho, after INPE closes the day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Train the model on all data so far
+        run: python -m alerta.model train
+
+      - name: Update data, forecast and publish
+        run: python -m alerta.daily
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Commit the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git commit -m "Daily forecast $(date -u +%F)"
+            git push
+          fi

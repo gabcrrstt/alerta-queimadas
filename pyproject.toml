@@ -1,0 +1,18 @@
+[project]
+name = "alerta-queimadas"
+version = "0.1.0"
+description = "Next-day wildfire hotspot forecast for Porto Velho (Rondônia, Brazil) from INPE data"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",
+    "numpy>=1.26,<3",
+    "scikit-learn>=1.5,<2",
+    "joblib>=1.4,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
