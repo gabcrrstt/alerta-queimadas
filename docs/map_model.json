@@ -1,19 +1,19 @@
 {
  "cell_degrees": 0.1,
  "cells": 341,
- "trained_on": "2015-02-02 to 2024-07-30",
- "tested_on": "2024-08-01 to 2026-12-23",
+ "trained_on": "2015-02-02 to 2024-08-01",
+ "tested_on": "2024-08-03 to 2026-12-25",
  "top_share": 0.1,
  "model": {
   "auc": 0.926,
-  "capture_top": 0.795
+  "capture_top": 0.794
  },
  "baseline": {
   "auc": 0.916,
-  "capture_top": 0.746
+  "capture_top": 0.745
  },
  "dry_season": {
-  "model_capture_top": 0.803,
+  "model_capture_top": 0.802,
   "baseline_capture_top": 0.752
  }
 }
